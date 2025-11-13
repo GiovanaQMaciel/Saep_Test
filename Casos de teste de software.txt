@@ -1,0 +1,66 @@
+ID:CT1
+
+Título: Teste de Validação - Tentar cadastrar um curso sem nome
+
+Pré-condição: O sistema deve estar em execução e o usuário deve ter acesso à tela de "Cadastro de Disciplinas".
+
+Passos:
+1.Acessar a página "Cadastro de Disciplinas"
+2.Inserir uma carga horária
+3. Clicar em salvar
+
+Resultado esperado: O sistema deve pedir que o campo disciplina seja preenchido e barrar a criação de uma disciplina sem nome.
+
+Prioridade: Alta
+
+
+
+
+ID: CT2
+
+Título: Teste de Fluxo Principal - Login bem sucedido
+
+Pré-condição: O sistema deve estar aberto na página de login e o usuário deve ter uma conta pré-cadastrada.
+
+Passos:
+1.Acessar a página de login
+2.Inserir seu CFP no campo correspondente
+3.Inserir sua senha no campo correspondente
+4.Clicar em entrar
+
+Resultado esperado: O sistema deve reconhecer o CPF e senha inserido e dar acesso a conta do usuário correspondente.
+
+Prioridade: Altíssima
+
+
+
+ID:CT3
+
+Título: Teste de Regra de Negócio Crítica - Alerta de Reprovação 
+
+Pré-condição: O sistema deve estar em execução e o usuário deve ter acesso à tela de "Gestão de Notas".
+
+Passos:
+1.Acessar a página Gestão de Notas
+2.Selecionar o aluno desejado
+2.Selecionar o professor desejado
+3.Selecionar o disciplina desejada
+4.Inserir uma nota final menor do que 7
+5.Clicar em Registrar Nota 
+
+Resultado esperado: O sistema deve exibir um alerta avisando que a nota esta a baixo da média e deixar a linha correspondente vermelha.
+
+Prioridade: Alta
+
+
+
+
+
+Requisitos de Infraestrutura
+
+MySQL 8.0
+HTML com CSS
+JavaScript
+Node.js com Express
+
+Windows 11 

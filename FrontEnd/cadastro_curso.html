@@ -1,0 +1,242 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8" />
+    <title>Cadastro de Disciplinas</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <h1>Cadastro de Disciplinas</h1>
+
+    <button onclick="window.location.href='/principal.html'">Voltar</button>
+    <br /><br />
+
+    <div>
+        <label>Buscar Disciplina:</label>
+        <input type="text" id="campoBusca" />
+        <button onclick="buscarDisciplinas()">Buscar</button>
+        <button onclick="carregarDisciplinas()">Limpar Busca</button>
+    </div>
+    <br />
+
+    <table border="1">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Disciplina</th>
+                <th>Carga Horária</th>
+                <th>Ações</th>
+            </tr>
+        </thead>
+        <tbody id="tabelaDisciplinas">
+        </tbody>
+    </table>
+
+    <br />
+    <h2 id="tituloForm">Nova Disciplina</h2>
+
+    <form id="formDisciplina">
+        <input type="hidden" id="disciplinaId" />
+
+        <label>Disciplina*:</label><br />
+        <input type="text" id="disciplina" required /><br /><br />
+
+        <label>Carga Horária*:</label><br />
+        <input type="number" id="carga_horaria" required /><br /><br />
+
+        <button type="submit">Salvar</button>
+        <button type="button" onclick="limparForm()">Cancelar</button>
+    </form>
+
+    <script>
+        let Disciplinas = [];
+
+        // Função para carregar todas as disciplinas
+        async function carregarDisciplinas() {
+            try {
+                const response = await fetch('/api/disciplina', {
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    const erro = await response.json();
+                    console.error("Erro da API:", erro);
+                    alert(erro.erro || "Erro ao carregar disciplinas");
+                    renderizarTabela([]);
+                    return;
+                }
+
+                const data = await response.json();
+                Disciplinas = data;
+                renderizarTabela(Disciplinas);
+                document.getElementById("campoBusca").value = "";
+            } catch (error) {
+                console.error("Erro de rede:", error);
+                alert("Erro ao conectar com o servidor");
+                renderizarTabela([]);
+            }
+        }
+
+        // Função para renderizar tabela
+        function renderizarTabela(listaDisciplinas) {
+            const tbody = document.getElementById("tabelaDisciplinas");
+            tbody.innerHTML = "";
+
+            if (listaDisciplinas.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" style="text-align:center">Nenhuma disciplina encontrada</td></tr>';
+                return;
+            }
+
+            listaDisciplinas.forEach((disciplina) => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${disciplina.id_disciplina}</td>
+                    <td>${disciplina.nome_disciplina}</td>
+                    <td>${disciplina.carga_horaria}</td>
+                    <td>
+                        <button onclick="editarDisciplina(${disciplina.id_disciplina})">Editar</button>
+                        <button onclick="excluirDisciplina(${disciplina.id_disciplina})">Excluir</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Função para buscar disciplinas
+        async function buscarDisciplinas() {
+            const termo = document.getElementById("campoBusca").value.trim();
+
+            if (!termo) {
+                carregarDisciplinas();
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/disciplina/buscar?termo=' + encodeURIComponent(termo), {
+                    credentials: "include"
+                });
+
+                if (!response.ok) {
+                    const erro = await response.json();
+                    alert(erro.erro || "Erro ao buscar disciplinas");
+                    renderizarTabela([]);
+                    return;
+                }
+
+                const data = await response.json();
+                renderizarTabela(data);
+            } catch (error) {
+                console.error("Erro ao buscar disciplinas:", error);
+                alert("Erro ao buscar disciplinas");
+                renderizarTabela([]);
+            }
+        }
+
+        // Função submit do formulário
+        document.getElementById("formDisciplina").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const id_disciplina = document.getElementById("disciplinaId").value;
+            const dados = {
+                nome_disciplina: document.getElementById("disciplina").value.trim(),
+                carga_horaria: parseInt(document.getElementById("carga_horaria").value)
+            };
+
+            if (!dados.nome_disciplina || !dados.carga_horaria) {
+                alert("Preencha todos os campos obrigatórios!");
+                return;
+            }
+
+            try {
+                let response;
+                
+                if (!id_disciplina) {
+                    // Criar nova disciplina
+                    response = await fetch("/api/disciplina", {
+                        method: "POST",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(dados),
+                    });
+                } else {
+                    // Atualizar disciplina existente
+                    response = await fetch(`/api/disciplina/${id_disciplina}`, {
+                        method: "PUT",
+                        credentials: "include",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify(dados),
+                    });
+                }
+
+                if (response.ok) {
+                    const mensagem = id_disciplina ? "atualizada" : "criada";
+                    alert(`Disciplina ${mensagem} com sucesso!`);
+                    limparForm();
+                    carregarDisciplinas();
+                } else {
+                    const erro = await response.json();
+                    alert(erro.erro || `Erro ao ${id_disciplina ? 'atualizar' : 'criar'} disciplina`);
+                }
+            } catch (error) {
+                console.error("ERRO:", error);
+                alert("Erro ao salvar disciplina");
+            }
+        });
+
+        // Função para editar disciplina
+        async function editarDisciplina(id_disciplina) {
+            const disciplina = Disciplinas.find(d => d.id_disciplina === id_disciplina);
+            
+            if (!disciplina) {
+                alert("Disciplina não encontrada");
+                return;
+            }
+
+            document.getElementById("disciplinaId").value = disciplina.id_disciplina;
+            document.getElementById("disciplina").value = disciplina.nome_disciplina;
+            document.getElementById("carga_horaria").value = disciplina.carga_horaria;
+            document.getElementById("tituloForm").textContent = "Editar Disciplina";
+            
+            // Scroll para o formulário
+            document.getElementById("formDisciplina").scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Função para excluir disciplina
+        async function excluirDisciplina(id_disciplina) {
+            if (!confirm("Deseja realmente excluir esta disciplina?")) return;
+
+            try {
+                const response = await fetch(`/api/disciplina/${id_disciplina}`, {
+                    method: "DELETE",
+                    credentials: "include"
+                });
+
+                if (response.ok) {
+                    alert("Disciplina excluída com sucesso!");
+                    carregarDisciplinas();
+                } else {
+                    const erro = await response.json();
+                    alert(erro.erro || "Erro ao excluir disciplina");
+                }
+            } catch (error) {
+                console.error("ERRO:", error);
+                alert("Erro ao excluir disciplina");
+            }
+        }
+
+        // Função para limpar formulário
+        function limparForm() {
+            document.getElementById("tituloForm").textContent = "Nova Disciplina";
+            document.getElementById("formDisciplina").reset();
+            document.getElementById("disciplinaId").value = "";
+        }
+
+        // Carregar disciplinas ao abrir página
+        carregarDisciplinas();
+    </script>
+</body>
+
+</html>

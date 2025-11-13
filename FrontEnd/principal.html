@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+    <title>Sistema EduTech Manager</title>
+</head>
+<body>
+    <h1>Bem-vindo ao Sistema de Controle de Notas</h1>
+    <h2>EduTech Manager</h2>
+    
+    <p><strong>Nome:</strong> <span id="Nome">Carregando...</span></p>
+    
+    <section class="botoes">
+        <nav>
+            <button onclick="irParaCadastro()">Cadastro de Cursos</button>
+            <br><br>
+            <button onclick="irParaEstoque()">Gestão de Notas</button>
+        </nav>
+        <br><br>
+        <button class="w" onclick="logout()">Sair</button>
+    </section>
+
+    <script>
+        async function carregarDadosUsuario() {
+            try {
+                const response = await fetch('/api/auth/sessao', {
+                    credentials: 'include' // IMPORTANTE!
+                });
+                
+                const data = await response.json();
+                console.log("Dados da sessão:", data);
+                
+                if (response.ok) {
+                    document.getElementById('Nome').innerText = data.Nome;
+                } else {
+                    console.error("Sessão inválida:", data);
+                    alert('Sessão expirada! Faça login novamente.');
+                    window.location.href = '/login.html';
+                }
+            } catch (error) {
+                console.error('Erro ao carregar dados:', error);
+                alert('Erro ao carregar dados do usuário');
+                window.location.href = '/login.html';
+            }
+        }
+        
+        function irParaCadastro() {
+            window.location.href = '/cadastro_curso.html';
+        }
+
+        function irParaEstoque() {
+            window.location.href = '/lancamento-notas.html';
+        }
+
+        function logout() {
+            window.location.href = '/api/auth/logout';
+        }
+        
+        // Carregar dados ao abrir a página
+        carregarDadosUsuario();
+    </script>
+</body>
+</html>

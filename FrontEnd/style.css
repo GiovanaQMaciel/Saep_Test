@@ -1,0 +1,135 @@
+
+body {
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f6f8;
+  margin: 0;
+  padding: 0;
+  text-align: center;
+  color: #333;
+}
+
+h1 {
+  color: #2c3e50;
+  margin-top: 30px;
+}
+
+h2 {
+  color: #34495e;
+  margin-top: 10px;
+}
+
+form, section, div {
+  margin: 20px auto;
+  padding: 20px;
+  width: 90%;
+  max-width: 500px;
+  background-color: #fff;
+  border-radius: 10px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+
+input, select {
+  width: 90%;
+  padding: 10px;
+  margin-top: 5px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+input:focus, select:focus {
+  border-color: #2980b9;
+}
+
+
+button {
+  background-color: #2980b9;
+  color: white;
+  border: none;
+  padding: 10px 16px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 15px;
+  margin: 5px;
+  transition: background-color 0.2s, transform 0.1s;
+}
+
+button:hover {
+  background-color: #1f6692;
+}
+
+button:active {
+  transform: scale(0.98);
+}
+
+button.w {
+  background-color: #c0392b;
+}
+
+button.w:hover {
+  background-color: #992d22;
+}
+
+table {
+  width: 95%;
+  margin: 20px auto;
+  border-collapse: collapse;
+  background-color: #fff;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+th, td {
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+  text-align: center;
+}
+
+th {
+  background-color: #2980b9;
+  color: white;
+}
+
+tr:hover {
+  background-color: #f2f9ff;
+}
+
+
+#mensagemErro {
+  color: #e74c3c;
+  margin-top: 10px;
+  font-weight: bold;
+}
+
+
+nav button {
+  width: 80%;
+  margin-top: 10px;
+}
+
+@media (max-width: 600px) {
+  form, section, div {
+    width: 95%;
+    padding: 15px;
+  }
+
+  input, select {
+    width: 100%;
+  }
+
+  table {
+    font-size: 13px;
+  }
+
+  th, td {
+    padding: 8px;
+  }
+
+  nav button {
+    width: 100%;
+  }
+}

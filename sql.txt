@@ -1,0 +1,53 @@
+CREATE DATABASE IF NOT EXISTS saep_db;
+USE saep_db;
+
+CREATE TABLE IF NOT EXISTS Professor (
+    ID_Professor INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL,
+    CPF VARCHAR(255) NOT NULL UNIQUE,
+    Senha_Hash VARCHAR(255) NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS Aluno (
+    ID_Aluno INT AUTO_INCREMENT PRIMARY KEY,
+    Nome VARCHAR(255) NOT NULL,
+    CPF VARCHAR(255) NOT NULL UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS Disciplina (
+    ID_Disciplina INT AUTO_INCREMENT PRIMARY KEY,
+    Nome_Disciplina VARCHAR(255) NOT NULL,
+    Carga_Horaria INT
+);
+
+CREATE TABLE IF NOT EXISTS Lancamento_Nota (
+    ID_Lancamento INT AUTO_INCREMENT PRIMARY KEY,
+    ID_Aluno INT,
+	ID_Disciplina INT,
+	ID_Professor INT,
+    Nota_Final DECIMAL(6,2),
+    Data_lancamento DATETIME
+);
+
+INSERT INTO Professor (Nome, CPF, Senha_Hash) values
+("Ana Oliveira", "12345678910", "Ana123"),
+("João de Jesus", "10987654321", "Joao123"),
+("Marina Sanches", "13579246810", "Marina123");
+
+INSERT INTO Aluno (Nome, CPF) values
+("Júlia Almeida","45639473849"),
+("Felipe Souza","29463758403"),
+("Rayssa da Silva","17384950384"); 
+
+INSERT INTO Disciplina (Nome_Disciplina,Carga_Horaria) values
+("Matimática","12"),
+("Química","6"),
+("Português","10");
+
+
+INSERT INTO Lancamento_Nota (ID_Aluno, ID_Disciplina, ID_Professor, Nota_Final, Data_Lancamento) values
+(1,3,2, 9.5,'2025-11-12 12:30:23'),
+(3,2,1, 6.3,'2025-11-05 13:30:53'),
+(2,1,3, 10.0,'2025-11-10 16:20:23');
+
+select * from professor;

@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestão de Notas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <h1>Gestão de Notas</h1>
+  <button onclick="window.location.href='/principal.html'">Voltar</button>
+
+  <h2>Notas Lançadas</h2>
+  <table border="1">
+    <thead>
+      <tr>
+        <th>Aluno</th>
+        <th>Disciplina</th>
+        <th>Professor</th>
+        <th>Nota Final</th>
+        <th>Data</th>
+      </tr>
+    </thead>
+    <tbody id="tabelaNotas"></tbody>
+  </table>
+
+  <h2>Lançar Nova Nota</h2>
+  <form id="formNota">
+    <label>Aluno:</label><br>
+    <select id="selectAluno" required>
+      <option value="">Selecione um aluno</option>
+    </select><br><br>
+
+    <label>Professor:</label><br>
+    <select id="selectProfessor" required>
+      <option value="">Selecione um professor</option>
+    </select><br><br>
+
+    <label>Disciplina:</label><br>
+    <select id="selectDisciplina" required>
+      <option value="">Selecione uma disciplina</option>
+    </select><br><br>
+
+    <label>Nota Final*:</label><br>
+    <input type="number" id="notaFinal" step="0.01" min="0" max="10" required><br><br>
+
+    <button type="submit">Registrar Nota</button>
+  </form>
+
+  <script>
+    // --- Carregar selects ---
+    async function carregarSelects() {
+      try {
+        // Carregar alunos
+        const alunosRes = await fetch("/api/lancamento/alunos");
+        
+        // Verificar se foi redirecionado para login
+        if (!alunosRes.ok) {
+          if (alunosRes.status === 401 || alunosRes.status === 403) {
+            alert("Sessão expirada. Faça login novamente.");
+            window.location.href = "/login.html";
+            return;
+          }
+          throw new Error("Erro ao carregar alunos");
+        }
+        
+        const alunos = await alunosRes.json();
+        const selectAluno = document.getElementById("selectAluno");
+        selectAluno.innerHTML = '<option value="">Selecione um aluno</option>';
+        alunos.forEach(a => {
+          selectAluno.innerHTML += `<option value="${a.ID_Aluno}">${a.Nome}</option>`;
+        });
+
+        // Carregar professores
+        const profRes = await fetch("/api/lancamento/professores");
+        
+        if (!profRes.ok) {
+          throw new Error("Erro ao carregar professores");
+        }
+        
+        const professores = await profRes.json();
+        const selectProfessor = document.getElementById("selectProfessor");
+        selectProfessor.innerHTML = '<option value="">Selecione um professor</option>';
+        professores.forEach(p => {
+          selectProfessor.innerHTML += `<option value="${p.ID_Professor}">${p.Nome}</option>`;
+        });
+
+        // Carregar disciplinas
+        const discRes = await fetch("/api/lancamento/disciplinas");
+        
+        if (!discRes.ok) {
+          throw new Error("Erro ao carregar disciplinas");
+        }
+        
+        const disciplinas = await discRes.json();
+        const selectDisciplina = document.getElementById("selectDisciplina");
+        selectDisciplina.innerHTML = '<option value="">Selecione uma disciplina</option>';
+        disciplinas.forEach(d => {
+          selectDisciplina.innerHTML += `<option value="${d.ID_Disciplina}">${d.Nome_Disciplina}</option>`;
+        });
+
+      } catch (error) {
+        console.error("Erro ao carregar selects:", error);
+        alert("Erro ao carregar listas.");
+      }
+    }
+
+    // --- Carregar notas ---
+    async function carregarNotas() {
+      try {
+        const res = await fetch("/api/lancamento/notas");
+        
+        // Verificar se foi redirecionado para login
+        if (!res.ok) {
+          if (res.status === 401 || res.status === 403) {
+            alert("Sessão expirada. Faça login novamente.");
+            window.location.href = "/login.html";
+            return;
+          }
+          throw new Error("Erro ao carregar notas");
+        }
+        
+        const data = await res.json();
+        renderizarTabela(data);
+      } catch (error) {
+        console.error("Erro ao carregar notas:", error);
+        alert("Erro ao carregar notas. Verifique sua sessão.");
+      }
+    }
+
+    function renderizarTabela(notas) {
+      const tbody = document.getElementById("tabelaNotas");
+      tbody.innerHTML = "";
+
+      notas.forEach(nota => {
+        const tr = document.createElement("tr");
+
+        // Destacar notas abaixo de 7
+        if (nota.Nota_Final < 7) {
+          tr.style.backgroundColor = "#ffcccc";
+        }
+
+        const data = new Date(nota.Data_Lancamento);
+        const dataFormatada = data.toLocaleString("pt-BR");
+
+        tr.innerHTML = `
+          <td>${nota.Nome_Aluno}</td>
+          <td>${nota.Nome_Disciplina}</td>
+          <td>${nota.Nome_Professor}</td>
+          <td>${nota.Nota_Final}</td>
+          <td>${dataFormatada}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- Registrar nova nota ---
+    document.getElementById("formNota").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const notaFinal = parseFloat(document.getElementById("notaFinal").value);
+      if (notaFinal < 7) {
+        alert("⚠️ Nota baixa! Abaixo da média 7.");
+      }
+
+      // Data automática com hora, minuto e segundo
+      const agora = new Date();
+      const dataLancamento = agora.getFullYear() + "-" +
+        String(agora.getMonth() + 1).padStart(2, '0') + "-" +
+        String(agora.getDate()).padStart(2, '0') + " " +
+        String(agora.getHours()).padStart(2, '0') + ":" +
+        String(agora.getMinutes()).padStart(2, '0') + ":" +
+        String(agora.getSeconds()).padStart(2, '0');
+
+      const nota = {
+        ID_Aluno: document.getElementById("selectAluno").value,
+        ID_Professor: document.getElementById("selectProfessor").value,
+        ID_Disciplina: document.getElementById("selectDisciplina").value,
+        Nota_Final: notaFinal,
+        Data_Lancamento: dataLancamento
+      };
+
+      try {
+        const response = await fetch("/api/lancamento/notas", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(nota)
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          alert(data.erro || "Erro ao registrar nota.");
+          return;
+        }
+
+        alert("✅ Nota registrada com sucesso!");
+        e.target.reset();
+        carregarNotas();
+      } catch (error) {
+        console.error("Erro:", error);
+        alert("Erro ao conectar com o servidor.");
+      }
+    });
+
+    // --- Inicialização ---
+    carregarSelects();
+    carregarNotas();
+  </script>
+</body>
+</html>
